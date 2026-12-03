@@ -1,0 +1,42 @@
+{
+ "runs": [
+  {
+   "ts": "2026-12-03T11:28:58",
+   "id": "V-1203112858",
+   "name": "Acme Pvt. Ltd.",
+   "country": "IN",
+   "status": "APPROVED",
+   "issues": [],
+   "message": "Hello, your onboarding (V-1203112858) is approved. You can now be paid."
+  }
+ ],
+ "history": {
+  "V-1203112858": {
+   "submission_id": "V-1203112858",
+   "legal_name": "Acme Pvt. Ltd.",
+   "country": "IN",
+   "address": "12 MG Road, Bengaluru",
+   "contact_email": "ap@acme.in",
+   "tax_id": "27AAPFU0939F1ZV",
+   "bank": {
+    "account_holder": "ACME PRIVATE LIMITED",
+    "account_number": "50100999888777",
+    "bank_code": "HDFC0001234",
+    "bank_country": "IN"
+   },
+   "documents": {
+    "business_registration": {},
+    "bank_proof": {},
+    "tax_certificate": {}
+   }
+  }
+ },
+ "registry": {
+  "bank": {
+   "IN|50100999888777": "Acme Pvt. Ltd."
+  },
+  "tax": {
+   "27AAPFU0939F1ZV": "Acme Pvt. Ltd."
+  }
+ }
+}
