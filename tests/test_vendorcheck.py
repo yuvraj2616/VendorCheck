@@ -10,7 +10,7 @@ import vendor_onboarding as engine
 def _load_app_helpers():
     src = Path(__file__).resolve().parent.parent / "app.py"
     tree = ast.parse(src.read_text(encoding="utf-8"), filename=str(src))
-    wanted = {"CHECKS", "KEYS", "rule_of", "digest", "chain_ok", "stage"}
+    wanted = {"CHECKS", "KEYS", "rule_of", "digest", "chain_ok"}
     ns = {"json": json, "hashlib": __import__("hashlib")}
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name in wanted:
@@ -126,6 +126,25 @@ class VendorOnboardingTests(unittest.TestCase):
         self.assertIn("DOC_TAXID_MISMATCH", codes)
 
 
+class StageTests(unittest.TestCase):
+    def test_run_stages_yields_every_stage_in_order(self):
+        keys = [key for key, *_ in engine.run_stages(engine.base(), None)]
+        self.assertEqual(keys, [key for key, *_ in engine.STAGES])
+
+    def test_stage_issues_match_check(self):
+        sub = engine.base(tax_id="BAD", contact_email="nope")
+        staged = [i for *_, new, _ in engine.run_stages(sub, None) for i in new]
+        self.assertEqual(staged, engine.check(sub, None))
+
+    def test_stages_emit_notes(self):
+        for key, _label, _desc, _issues, notes in engine.run_stages(engine.base(), None):
+            self.assertTrue(notes, f"stage {key} produced no notes")
+
+    def test_cross_border_tax_flagged_without_tax_id(self):
+        codes = {i["code"] for i in engine.check(engine.base(tax_id="", tax_country="DE"), None)}
+        self.assertIn("TAX_COUNTRY_MISMATCH", codes)
+
+
 class AuditChainTests(unittest.TestCase):
     def test_hash_chain_digest_and_tamper_detection(self):
         app = _load_app_helpers()
@@ -147,8 +166,14 @@ class AuditChainTests(unittest.TestCase):
         app = _load_app_helpers()
         self.assertEqual(app["rule_of"]("INVALID_EMAIL"), "A1")
         self.assertEqual(app["rule_of"]("TAX_ID_COLLISION"), "D1")
-        self.assertEqual(app["stage"]("INVALID_EMAIL"), "Completeness")
-        self.assertEqual(app["stage"]("TAX_ID_COLLISION"), "Duplicates")
+        self.assertEqual(engine.stage_of("INVALID_EMAIL"), "completeness")
+        self.assertEqual(engine.stage_of("TAX_ID_COLLISION"), "duplicates")
+
+    def test_every_rule_code_maps_to_a_stage_and_check(self):
+        codes = set(engine.STAGE_OF)
+        app = _load_app_helpers()
+        for code in codes - {"NAME_MATCH"}:
+            self.assertNotEqual(app["rule_of"](code), "—", code)
 
 
 if __name__ == "__main__":
