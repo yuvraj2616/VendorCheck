@@ -40,7 +40,13 @@ Start the application from the repository root:
 streamlit run app.py
 ```
 
-Open the local URL shown by Streamlit. Use **Load demo vendors (5 cases)** in the submission queue to explore approval, correction, review, and rejection paths without entering data manually.
+Open the local URL shown by Streamlit. The app opens on a **start screen** where you can start a submission, load 5 demo vendors, or pick a sample scenario and **run it live**.
+
+### Live runs
+
+Every validation runs as a live, step-by-step pipeline (12 steps): packet intake, document text extraction, the seven rule stages (completeness, tax ID, bank details, name match, duplicates, documents, resubmission), decision & risk scoring, record & vendor-master update, and the audit-chain write. Each step shows what was checked, its findings, and its timing, alongside a running summary. Use **Live run speed** in the sidebar to slow it down for demos or make it instant. **Replay live** on a review page re-runs a stored version as a dry run that saves nothing.
+
+Deep links work on first load: `?view=queue|new|master|audit`, `?open=<submission id>`, and `?run=<scenario name fragment>` (for example `?run=collision`).
 
 ## Main workflow
 
@@ -73,7 +79,9 @@ Run the unit tests with:
 python -m unittest discover -s tests -p "test_*.py"
 ```
 
-The tests cover decision outcomes, email and IBAN validation, name matching, duplicate-account blocking, resubmission checks, document mismatches, rule mappings, and audit-chain tamper detection.
+The tests cover decision outcomes, email and IBAN validation, name matching, duplicate-account blocking, resubmission checks, document mismatches, stage-by-stage execution, rule mappings, and audit-chain tamper detection. `tests/test_app_ui.py` drives the Streamlit UI headlessly (start screen, live runs, form submission, overrides, resubmission, dry-run replay) against a temporary data directory.
+
+Set `VENDORCHECK_DATA_DIR` to keep the database and uploads somewhere other than the repository root.
 
 ## Local data and configuration
 
@@ -83,6 +91,8 @@ The tests cover decision outcomes, email and IBAN validation, name matching, dup
 - `.streamlit/config.toml` contains the local theme configuration.
 
 These files are intended for local/demo use. The application does not provide authentication, encryption at rest, multi-user concurrency controls, or production database isolation. Do not use real vendor personal, tax, or banking information in an unprotected development environment.
+
+Use **Reset all data** in the sidebar to clear local submissions, audit history, uploaded documents, and current form state. The action requires confirmation and preserves only the built-in validation/vendor-master seed data.
 
 ## Project structure
 
